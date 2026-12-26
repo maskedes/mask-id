@@ -1,0 +1,12 @@
+# Tor hidden service for M-ID.
+#
+# Run with:  tor -f deploy/tor/torrc
+# The generated .onion address is in HiddenServiceDir/hostname.
+#
+# Only publish the public UI (and the API it proxies to). Never expose the
+# admin portal, developer secrets, or a database through the onion service.
+
+SocksPort 0
+HiddenServiceDir /var/lib/tor/m-id/
+HiddenServicePort 80 127.0.0.1:3000
+HiddenServiceVersion 3

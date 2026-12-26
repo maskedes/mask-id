@@ -1,0 +1,26 @@
+{
+  "name": "mask-id",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm run dev -w @mask-id/server",
+    "dev:web": "npm run dev -w @mask-id/web",
+    "migrate": "npm run migrate -w @mask-id/server",
+    "seed": "npm run seed -w @mask-id/server",
+    "build": "npm run build -w @mask-id/server && npm run build -w @mask-id/sdk-js && npm run build -w @mask-id/sdk-react && npm run build -w @mask-id/sdk-react-native && npm run build -w @mask-id/web",
+    "build:sdks": "npm run build -w @mask-id/sdk-js && npm run build -w @mask-id/sdk-react && npm run build -w @mask-id/sdk-react-native"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

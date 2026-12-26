@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.next/
+out/
+.env
+.env.local
+keys/
+*.log
+.DS_Store
+pgdata/
+restore-stage/
+auth-server-restore.zip
+*.tsbuildinfo
