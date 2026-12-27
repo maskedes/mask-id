@@ -345,6 +345,8 @@ export default function RestoreView() {
       <AuthAside
         title="Project PHOENIX"
         body="If every secret, device and ownership proof is lost, no protocol can safely establish ownership. Enroll MIRP while you still have access."
+        imageSrc="/restore-house.svg"
+        imageAlt="A house being repaired and rebuilt, half damaged with scaffolding and half restored"
       />
     </div>
   );
