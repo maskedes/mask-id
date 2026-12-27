@@ -1172,6 +1172,7 @@ export async function registerAccountRoutes(app: FastifyInstance) {
       .refine(isAcceptableBirthDate, 'Enter a real date of birth that is at least one day old.')
       .nullable()
       .optional(),
+    gender: z.enum(['male', 'female', 'other', 'prefer_not_to_say']).nullable().optional(),
     pictureUrl: z
       .string()
       .max(200_000, 'Choose a smaller image.')
@@ -1228,6 +1229,7 @@ export async function registerAccountRoutes(app: FastifyInstance) {
               compact_dashboard = CASE WHEN $26::boolean THEN $27::boolean ELSE compact_dashboard END,
               content_interests = CASE WHEN $28::boolean THEN $29::jsonb ELSE content_interests END,
               email_notifications = CASE WHEN $30::boolean THEN $31::boolean ELSE email_notifications END,
+              gender = CASE WHEN $32::boolean THEN $33 ELSE gender END,
               updated_at = now()
         WHERE id = $1`,
       [
@@ -1264,6 +1266,8 @@ export async function registerAccountRoutes(app: FastifyInstance) {
           : null,
         input.preferences?.emailNotifications !== undefined,
         input.preferences?.emailNotifications ?? null,
+        input.gender !== undefined,
+        input.gender ?? null,
       ],
     );
     await audit(

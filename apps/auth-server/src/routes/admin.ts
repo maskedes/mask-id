@@ -98,13 +98,82 @@ export async function registerAdminRoutes(app: FastifyInstance) {
   app.get('/api/admin/users', async (request) => {
     await requirePlatformAdmin(request);
     const result = await query(
-      `SELECT u.id, u.display_name, u.status, u.created_at,
-              i.value AS email, i.verified_at AS email_verified_at
+      `SELECT u.id, u.display_name, u.first_name, u.second_name, u.gender,
+              to_char(u.birth_date, 'YYYY-MM-DD') AS birth_date,
+              u.status,
+              to_char(u.created_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at,
+              to_char(u.updated_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS updated_at,
+              i.value AS email, i.verified_at AS email_verified_at,
+              EXISTS (SELECT 1 FROM mirp_policies m WHERE m.user_id = u.id) AS recovery_enrolled,
+              EXISTS (SELECT 1 FROM mfa_totp t WHERE t.user_id = u.id AND t.enabled_at IS NOT NULL) AS totp_enabled
          FROM users u
          LEFT JOIN identities i ON i.user_id = u.id AND i.type = 'email'
         ORDER BY u.created_at DESC LIMIT 200`,
     );
     return { users: result.rows };
+  });
+
+  // Live user creations + current activity, for admin monitoring.
+  // `?since=<ISO timestamp>` returns only users created after that instant
+  // (poll this every few seconds for a live feed). Raw session tokens are
+  // never stored server-side, so only a short hash prefix of the latest
+  // active session token is shown, never the usable token itself.
+  app.get('/api/admin/live-users', async (request) => {
+    await requirePlatformAdmin(request);
+    const { since, limit } = request.query as { since?: string; limit?: string };
+    const sinceDate = since && !Number.isNaN(Date.parse(since)) ? new Date(since).toISOString() : null;
+    const rowLimit = Math.min(Math.max(Number.parseInt(limit ?? '100', 10) || 100, 1), 500);
+    const result = await query(
+      `SELECT u.id,
+              u.display_name, u.first_name, u.second_name, u.gender,
+              to_char(u.birth_date, 'YYYY-MM-DD') AS birth_date,
+              u.status,
+              to_char(u.created_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS created_at,
+              to_char(u.created_at, 'YYYY-MM-DD') AS created_date,
+              to_char(u.updated_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS updated_at,
+              i.value AS email,
+              i.value AS username,
+              i.verified_at AS email_verified_at,
+              p.value AS phone,
+              (SELECT count(*)::int FROM sessions s
+                WHERE s.user_id = u.id AND s.expires_at > now()) AS active_sessions,
+              ls.id AS latest_session_id,
+              left(ls.token_hash, 12) AS session_token_hash_prefix,
+              to_char(ls.last_seen_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS session_last_seen_at,
+              to_char(ls.expires_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS session_expires_at,
+              (ls.last_seen_at > now() - interval '5 minutes') AS online_now,
+              EXISTS (SELECT 1 FROM mirp_policies m WHERE m.user_id = u.id) AS recovery_enrolled,
+              mp.version AS recovery_version,
+              to_char(mp.last_used_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS recovery_last_used_at,
+              to_char(mp.rotated_at, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS recovery_rotated_at,
+              EXISTS (SELECT 1 FROM mfa_totp t WHERE t.user_id = u.id AND t.enabled_at IS NOT NULL) AS totp_enabled,
+              (SELECT count(*)::int FROM recovery_codes rc
+                WHERE rc.user_id = u.id AND rc.used_at IS NULL) AS recovery_codes_remaining
+         FROM users u
+         LEFT JOIN LATERAL (
+           SELECT value, verified_at FROM identities
+            WHERE user_id = u.id AND type = 'email' ORDER BY created_at ASC LIMIT 1
+         ) i ON true
+         LEFT JOIN LATERAL (
+           SELECT value FROM identities
+            WHERE user_id = u.id AND type = 'phone' ORDER BY created_at ASC LIMIT 1
+         ) p ON true
+         LEFT JOIN mirp_policies mp ON mp.user_id = u.id
+         LEFT JOIN LATERAL (
+           SELECT id, token_hash, last_seen_at, expires_at FROM sessions
+            WHERE user_id = u.id AND expires_at > now()
+            ORDER BY last_seen_at DESC LIMIT 1
+         ) ls ON true
+        WHERE ($1::timestamptz IS NULL OR u.created_at > $1::timestamptz)
+        ORDER BY u.created_at DESC
+        LIMIT $2`,
+      [sinceDate, rowLimit],
+    );
+    return {
+      serverTime: new Date().toISOString(),
+      count: result.rows.length,
+      users: result.rows,
+    };
   });
 
   app.post('/api/admin/clients/:id/verify', async (request) => {

@@ -16,6 +16,7 @@ export interface SessionContext {
     second_name: string | null;
     birth_name: string | null;
     birth_date: string | null;
+    gender: string | null;
     picture_url: string | null;
     preferred_language: string;
     preferred_time_zone: string;
@@ -48,6 +49,7 @@ export async function getSession(
     second_name: string | null;
     birth_name: string | null;
     birth_date: string | null;
+    gender: string | null;
     picture_url: string | null;
     preferred_language: string;
     preferred_time_zone: string;
@@ -66,6 +68,7 @@ export async function getSession(
     `SELECT s.id AS session_id, s.user_id, s.amr,
             u.display_name, u.first_name, u.second_name, u.birth_name,
              to_char(u.birth_date, 'YYYY-MM-DD') AS birth_date,
+            u.gender,
             u.picture_url, u.preferred_language, u.preferred_time_zone, u.date_format, u.sign_in_alerts,
             u.theme, u.compact_dashboard, u.content_interests, u.email_notifications,
             u.email_verified_at, u.phone_verified_at,
@@ -99,6 +102,7 @@ export async function getSession(
       second_name: row.second_name,
       birth_name: row.birth_name,
       birth_date: row.birth_date,
+      gender: row.gender,
       picture_url: row.picture_url,
       preferred_language: row.preferred_language,
       preferred_time_zone: row.preferred_time_zone,
