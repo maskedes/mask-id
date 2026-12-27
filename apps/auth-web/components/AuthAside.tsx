@@ -12,7 +12,7 @@ export default function AuthAside({
   imageAlt?: string;
 }) {
   return (
-    <aside className="auth-aside">
+    <aside className={`auth-aside${imageSrc ? ' fill-art' : ''}`}>
       <h2 style={{ marginTop: 0 }}>{title}</h2>
       <p>{body}</p>
       <figure className="auth-aside-art">

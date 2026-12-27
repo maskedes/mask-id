@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AuthIllustration from '@/components/AuthIllustration';
 
 const sections = [
   {
@@ -50,7 +51,10 @@ export default function AccountPage() {
           ))}
         </div>
       </div>
-      <aside className="side-card">
+      <aside className="side-card side-card-art">
+        <figure className="side-card-art-bg" aria-hidden="true">
+          <AuthIllustration />
+        </figure>
         <h2>One place for your identity</h2>
         <p>
           M-ID keeps your account settings separate from the apps you sign in to.
