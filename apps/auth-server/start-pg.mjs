@@ -71,3 +71,10 @@ try {
 } catch {
   console.log('[pg] database already exists:', database);
 }
+
+// Exit explicitly: the spawned postgres process keeps this node's event
+// loop alive via its stdio pipes, so without this the startup command
+// (`node start-pg.mjs; npx tsx migrations; exec ...`) hangs forever after
+// a successful start and never launches migrations or the app.
+// Postgres is daemonized by pg_ctl and keeps running after we exit.
+process.exit(0);
