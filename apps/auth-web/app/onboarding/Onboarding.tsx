@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, liveApi } from '@/lib/api';
 import { birthDateProblem, latestBirthDate } from '@/lib/birth-date';
+import DatePicker from '@/components/DatePicker';
 
 interface AccountResponse {
   user: {
@@ -235,14 +236,13 @@ export default function Onboarding() {
             <form onSubmit={saveBirthDateStep} noValidate>
               <div className="birthdate-panel">
                 <label htmlFor="birthDate">Date of birth</label>
-                <input
+                <DatePicker
                   id="birthDate"
-                  type="date"
                   value={birthDate}
                   min="0001-01-01"
                   max={latestBirthDate()}
-                  onChange={(event) => {
-                    setBirthDate(event.target.value);
+                  onChange={(value) => {
+                    setBirthDate(value);
                     if (error) setError('');
                   }}
                   autoComplete="bday"

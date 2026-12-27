@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, liveApi } from '@/lib/api';
 import { birthDateProblem, latestBirthDate } from '@/lib/birth-date';
 import ManagementNav from '../ManagementNav';
+import DatePicker from '@/components/DatePicker';
 
 interface Identity {
   type: string;
@@ -250,14 +251,13 @@ export default function ProfilePage() {
           )}
 
           <label htmlFor="profileBirthDate">Date of birth</label>
-          <input
+          <DatePicker
             id="profileBirthDate"
-            type="date"
             value={birthDate}
             min="0001-01-01"
             max={latestBirthDate()}
-            onChange={(event) => {
-              setBirthDate(event.target.value);
+            onChange={(value) => {
+              setBirthDate(value);
               setError('');
             }}
           />

@@ -520,34 +520,34 @@ export default function AccountView() {
       </p>
 
       <div className="grid-stats">
-        <div className="stat">
+        <a className="stat stat-link" href="#security-totp">
           <div className="stat-label">Two-factor</div>
           <div className="stat-value" style={{ fontSize: 18 }}>{security?.mfa.totpEnabled ? 'On' : 'Off'}</div>
-        </div>
-        <div className="stat">
+        </a>
+        <a className="stat stat-link" href="#security-mirp">
           <div className="stat-label">MIRP</div>
           <div className="stat-value" style={{ fontSize: 18 }}>{mirp.enrolled ? `Enrolled (v${mirp.version})` : 'Not enrolled'}</div>
-        </div>
-        <div className="stat">
+        </a>
+        <a className="stat stat-link" href="#security-checkins">
           <div className="stat-label">Auto check-ins</div>
           <div className="stat-value" style={{ fontSize: 18 }}>{autoLocationEnabled ? 'On' : 'Off'} ({serverLocations.length}/10)</div>
-        </div>
-        <div className="stat">
+        </a>
+        <a className="stat stat-link" href="#security-totp">
           <div className="stat-label">Recovery codes</div>
           <div className="stat-value">{security?.mfa.recoveryCodesRemaining ?? 0}</div>
-        </div>
-        <div className="stat">
+        </a>
+        <a className="stat stat-link" href="#security-totp">
           <div className="stat-label">Passkeys</div>
           <div className="stat-value">{security?.mfa.passkeys ?? 0}</div>
-        </div>
-        <div className="stat">
+        </a>
+        <a className="stat stat-link" href="#security-sessions">
           <div className="stat-label">Devices</div>
           <div className="stat-value">{sessions.length}</div>
-        </div>
+        </a>
       </div>
 
       <h2>Sign-in methods</h2>
-      <div className="recovery-method">
+      <div className="recovery-method" id="security-mirp">
         <div className="row">
           <span>
             <strong>MIRP reconstruction policy</strong>{' '}
@@ -626,7 +626,7 @@ export default function AccountView() {
         {mirpMessage && <p className="hash-status safe">{mirpMessage}</p>}
       </div>
 
-      <div className="recovery-method">
+      <div className="recovery-method" id="security-checkins">
         <div className="row">
           <span>
             <strong>Automatic recovery check-ins</strong>{' '}
@@ -683,7 +683,7 @@ export default function AccountView() {
         </div>
       ))}
 
-      <h2>Account security</h2>
+      <h2 id="security-totp">Account security</h2>
       <div className="row">
         <span>Authenticator app (TOTP)</span>
         <span className="muted">{security?.mfa.totpEnabled ? 'Enabled' : 'Not enabled'}</span>
@@ -719,7 +719,7 @@ export default function AccountView() {
         </div>
       )}
 
-      <h2>Active sessions</h2>
+      <h2 id="security-sessions">Active sessions</h2>
       {sessions.map((session) => (
         <div className="row" key={session.id}>
           <span>{session.user_agent ?? 'Unknown device'} · {session.ip ?? 'unknown IP'}</span>
